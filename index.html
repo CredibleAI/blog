@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCAI blog</title>
+<link rel="alternate" hreflang="en" href="en/index.html">
+<link rel="alternate" hreflang="pl" href="pl/index.html">
+<noscript><meta http-equiv="refresh" content="0; url=en/index.html"></noscript>
+<script>
+  var l = null;
+  try { l = localStorage.getItem('ccai-lang'); } catch (e) {}
+  if (!l) l = (navigator.language || 'en').toLowerCase().indexOf('pl') === 0 ? 'pl' : 'en';
+  location.replace(l + '/index.html');
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;background:#001f33;color:#fff;padding:24px">
+<p><a href="en/index.html" style="color:#fff">English</a> · <a href="pl/index.html" style="color:#fff">Polski</a></p>
+</body>
+</html>

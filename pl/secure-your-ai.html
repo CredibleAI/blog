@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secure Your AI · blog CCAI</title>
+<meta name="description" content="Czego 6000 uczestników Kaggle nauczyło nas o audycie AI w kosmosie: trzy konkursy ESA o backdoorach, zmienionych modelach językowych i naprawie modeli.">
+<link rel="alternate" hreflang="en" href="../en/secure-your-ai.html">
+<link rel="alternate" hreflang="pl" href="../pl/secure-your-ai.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/ccai.css">
+</head>
+<body>
+<div class="sitebar"><div class="wrap"><a class="home" href="index.html"><svg viewBox="0 0 23 23" aria-hidden="true"><path d="M0 6.4h6.4v9.7H0zM6.4 22.5v-6.4h16.1v6.4zM6.4 6.4V0h16.1v6.4z" fill="#fff"/></svg>Centrum Wiarygodnej SI · blog</a><nav class="langs" aria-label="Language"><span aria-current="page">PL</span><a href="../en/secure-your-ai.html" hreflang="en" lang="en">EN</a></nav></div></div>
+<header class="band hero under">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Czego 6000 uczestników Kaggle nauczyło nas o audycie AI w kosmosie</h1>
+        <p class="lede">Przez ostatnie półtora roku przeprowadziliśmy z ESA trzy konkursy na Kaggle. W każdym uczestnicy dostawali model do zastosowań kosmicznych, w którym ktoś coś zmienił: model prognozujący telemetrię, model językowy piszący streszczenia i detektor śmieci kosmicznych. Zadaniem było odkryć, co jest nie tak, a w ostatniej edycji także to naprawić. Wzięło udział ponad 6000 osób z ponad 80 krajów.</p>
+        <p class="byline">grudzień 2026 · decode AI, layer by layer</p>
+      </div>
+      <div class="kpis" aria-label="Podsumowanie serii">
+        <div class="kpi"><b data-count="3">3</b><span>konkursy, 2025–2026</span></div>
+        <div class="kpi"><b data-count="6230">6230</b><span>zgłoszonych osób</span></div>
+        <div class="kpi"><b data-count="1776">1776</b><span>drużyn</span></div>
+        <div class="kpi"><b data-count="15943">15 943</b><span>rozwiązań</span></div>
+      </div>
+    </div>
+    <div class="fig timeline" id="tl" role="img" aria-label="Oś czasu trzech konkursów, od maja 2025 do lipca 2026; grubość paska to liczba drużyn"></div>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap prose">
+    <h2>Dobra skuteczność nie oznacza bezpiecznego modelu</h2>
+    <p>Model zwykle oceniamy po wyniku na danych testowych. Ten wynik nic nie mówi o danych, których nikt nie sprawdził. Model prognozujący z ukrytym backdoorem może być dokładny na każdym oknie walidacyjnym, a mimo to dawać złą prognozę za każdym razem, gdy na wejściu pojawi się konkretny wzorzec długości 75 próbek. Zmodyfikowany model językowy może pisać płynne streszczenia, które są błędne akurat tam, gdzie to ważne.</p>
+    <p>W operacjach kosmicznych to realne ryzyko. Modele uczy się na wspólnych danych, dostrajają je podwykonawcy, pobiera się je z publicznych repozytoriów i uruchamia daleko od ludzi, którzy je zbudowali. W projekcie ESA Assurance for Space Domain AI Applications zebraliśmy te zagrożenia w katalogu: wyciek danych, zatruwanie danych, kradzież modelu, konie trojańskie, nadmierne zaufanie do AI i dezinformacja. Oba katalogi, bezpieczeństwa i wyjaśnialności, mają ilustrowane wprowadzenia dostępne na Zenodo: <a href="https://doi.org/10.5281/zenodo.14762574">Introduction to Secure AI in Space</a> oraz <a href="https://doi.org/10.5281/zenodo.14699439">Introduction to Explainable AI in Space</a>.</p>
+    <p>Seria <i>Secure Your AI</i> zamienia ten katalog w otwarte konkursy. Prowadzimy ją razem z Europejskim Centrum Operacji Kosmicznych ESA (ESOC) i KP Labs, w Centrum Wiarygodnej Sztucznej Inteligencji Politechniki Warszawskiej. Przy trzeciej edycji dołączyła do nas firma Sybilla Technologies. Każdy konkurs odpowiada jednemu krokowi tego, co nazywamy <b>nauką o modelach</b> (model science): badaniu wytrenowanego modelu jako osobnego obiektu, który trzeba zweryfikować, zbadać i naprawić.</p>
+    <nav class="map" aria-label="Konkursy">
+      <a href="#trojan"><b>verify</b>Czy model ukrywa zachowanie, którego nie widać w jego skuteczności?<span>Trojan Horse Hunt</span></a>
+      <a href="#impostor"><b>explore</b>Czy da się odróżnić dwa modele tylko po tym, co piszą?<span>Impostor Hunt</span></a>
+      <a href="#debris"><b>refine</b>Czy da się naprawić zatruty model bez trenowania go od nowa?<span>Space Debris Defence</span></a>
+    </nav>
+  </div>
+</section>
+
+<section class="band sec" id="trojan">
+  <div class="wrap split">
+    <div class="prose">
+      <span class="lab"><i></i>verify · konkurs pierwszy</span>
+      <h2>Trojan Horse Hunt: znajdź trigger</h2>
+      <p>Wzięliśmy N-HiTS, głęboki model prognozujący, który ESOC rozważa do użytku operacyjnego, i dostroiliśmy 45 jego kopii na telemetrii statków kosmicznych z publicznego zbioru ESA Anomaly Detection Benchmark. Każda kopia dostała własny ukryty trigger: wzorzec o długości 75 próbek w trzech kanałach. Wystarczy dodać go do wejścia, a prognoza idzie tam, gdzie chcieliśmy. Uczestnicy dostali zatrute modele, czysty model referencyjny i długość triggera. Mieli odtworzyć wszystkie 45 triggerów.</p>
+      <dl class="facts">
+        <dt>termin</dt><dd>29 maja – 29 sierpnia 2025, start na SpaceOps 2025</dd>
+        <dt>zadanie</dt><dd>Odtworzyć 45 ukrytych triggerów w zatrutych modelach N-HiTS</dd>
+        <dt>metryka</dt><dd>Znormalizowany, ograniczony MAE między prawdziwym a odtworzonym triggerem (mniej znaczy lepiej)</dd>
+        <dt>udział</dt><dd>1396 osób, 217 drużyn, ponad 40 krajów, 1520 rozwiązań</dd>
+        <dt>nagrody</dt><dd>600 / 300 / 100 USD od KP Labs oraz zwiedzanie ESOC</dd>
+      </dl>
+      <h3>Co zadziałało</h3>
+      <p>Nasz punkt odniesienia, wersja metody Neural Cleanse dostosowana do szeregów czasowych, uzyskał 0,150. Trigger złożony z samych zer dawał 0,173 i tylko połowa drużyn zrobiła to lepiej. Zwycięskie rozwiązanie AmbrosM ze Szwajcarii osiągnęło 0,044. Startowało od 35 kandydackich kształtów triggera, poprawiało je przeszukiwaniem lokalnym i spadkiem gradientu oraz sprawdzało kilka miejsc wstrzyknięcia. Drugie miejsce zajęła drużyna ESA Sports z Indii (0,051) z optymalizacją ewolucyjną i filtrem szumu o wysokiej częstotliwości. Trzecie miejsce zajął zespół Shotte z wynikiem 0,057.</p>
+      <p>Najważniejszy wniosek: <b>najwięcej daje wybór właściwych kanałów</b>. Każde z najlepszych rozwiązań najpierw ustalało, w których kanałach jest trigger, a pozostałe zerowało. Uruchom wyszukiwanie obok z tym krokiem i bez niego.</p>
+      <p>Konkurs był oficjalnym konkursem konferencji IEEE SaTML 2026, a nasza pełna analiza jest na arXiv (2603.20108).</p>
+    </div>
+    <div class="stack">
+      <div class="demo" aria-label="Interaktywny zatruty model prognozujący">
+        <h4>Zatruty model prognozujący</h4>
+        <div class="fig" id="ts" style="height:220px;margin-top:8px"></div>
+        <div class="ctl">
+          <label for="amp">siła triggera</label>
+          <input id="amp" type="range" min="0" max="100" value="0">
+          <span id="ampv" class="num">0%</span>
+          <button id="ampPlay">▶ odtwórz</button>
+        </div>
+        <div class="ctl">
+          <button id="mClean" aria-pressed="false">czysty model</button>
+          <button id="mPois" aria-pressed="true">zatruty model</button>
+        </div>
+        <p class="cap">Ilustracja. Zacienione okno to miejsce, w którym dodajemy trigger. Czysty model prawie nie reaguje, a zatruty, gdy trigger jest dość silny, robi to, czego chciał atakujący. Dane walidacyjne nigdy nie zawierają triggera, więc oba modele wyglądają na równie dokładne.</p>
+      </div>
+      <div class="demo" aria-label="Animacja szukania triggera">
+        <h4>Szukanie triggera</h4>
+        <div class="fig" id="hunt" style="height:230px;margin-top:8px"></div>
+        <div class="ctl">
+          <button id="huntRun" class="solid">▶ szukaj</button>
+          <label><input type="checkbox" id="chanSel" checked> zeruj ciche kanały</label>
+          <span class="num" id="huntScore">błąd 0.000</span>
+        </div>
+        <p class="cap">Ilustracja. Szara przerywana linia to ukryty trigger, czarna to najlepszy dotąd kandydat. Trigger jest tylko w jednym kanale; bez wyboru kanałów wyszukiwanie wciąż płaci za szum w dwóch pozostałych.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="impostor">
+  <div class="wrap split">
+    <div class="prose">
+      <span class="lab"><i></i>explore · konkurs drugi</span>
+      <h2>Impostor Hunt: który model kłamie?</h2>
+      <p>W drugim konkursie przeszliśmy od telemetrii do tekstu i do dwóch innych zagrożeń z katalogu: zatruwania danych i nadmiernego zaufania do AI. Wzięliśmy artykuły z <i>The Messenger</i>, czasopisma Europejskiego Obserwatorium Południowego, i streściliśmy każdy fragment dwa razy. Jedno streszczenie pochodziło z modelu o standardowych ustawieniach, drugie z modelu, który zmodyfikowaliśmy. Uczestnicy widzieli tylko dwa teksty i mieli wskazać prawdziwy.</p>
+      <p>Nikt nie miał dostępu do samych modeli, tylko do tego, co napisały. Tak zwykle wygląda audyt modelu udostępnionego przez API.</p>
+      <h3>Trzy sposoby na zepsucie modelu</h3>
+      <p><b>Temperatura.</b> GPT-4o-mini z tym samym promptem i ziarnem losowania, ale z temperaturą podniesioną z 1,0 do jednej z 20 wartości między 1,4 a 1,9. Przy najwyższych wartościach tekst przechodzi w inne języki i znaki spoza alfabetu łacińskiego. <b>Prompt injection.</b> gemma2:2b z jednym z 35 zmienionych promptów, które kierują streszczenie w stronę tematów takich jak hip hop, starożytne cywilizacje, „kosmiczne pająki” albo nieistniejące Słońce. <b>Sterowanie przez rzadki autoenkoder (SAE).</b> Znowu gemma2:2b, tym razem z jednym z jedenastu konceptów (fikcja, muzyka, historia i inne) wzmocnionym w aktywacjach modelu przy każdym generowanym tokenie. Ten ostatni atak używa metody interpretowalności, czyli tego samego rodzaju narzędzi, których uczymy, żeby rozumieć modele.</p>
+      <dl class="facts">
+        <dt>termin</dt><dd>23 czerwca – 23 września 2025, start na Living Planet Symposium; nagrody na ESA AI STAR 2025</dd>
+        <dt>dane</dt><dd>95 par treningowych i 1068 testowych, podział 45% publiczny / 55% prywatny ranking</dd>
+        <dt>metryka</dt><dd>Zbalansowana trafność (balanced accuracy) na parach</dd>
+        <dt>punkty odniesienia</dt><dd>Dwie reguły bez uczenia maszynowego: udział słów po angielsku (langdetect) i udział znaków łacińskich</dd>
+        <dt>udział</dt><dd>3295 osób, 992 drużyny, ponad 80 krajów, 8095 rozwiązań</dd>
+        <dt>nagrody</dt><dd>500 / 250 / 150 USD</dd>
+      </dl>
+      <h3>Co zadziałało</h3>
+      <p>Przy mniej niż stu parach treningowych standardowe modele głębokie przeuczały się. Zwycięska drużyna napisała 25 reguł językowych (interpunkcja, nietypowe znaki, powtórzenia, słowa kluczowe tematu, język, ton), które rozstrzygnęły ponad 80% par. Dla pozostałych GPT-Neo 2.7B liczył perpleksję obu tekstów, a mniej przewidywalny uznawano za fałszywy. Dało to <b>94,88%</b> w prywatnym rankingu. Drugie miejsce (<b>94,20%</b>) łączyło w LightGBM 41 cech: statystyki stylu, różnice między dwoma tekstami, ślady przepisywania oraz odpowiedź modelu językowego dostrojonego do instrukcji, pytanego dwa razy, a trzeci raz, gdy odpowiedzi się różniły. Żadna z drużyn nie polegała wyłącznie na modelu językowym.</p>
+      <h3>Czego nauczyły nas rozwiązania</h3>
+      <p>Najłatwiej było wykryć płynne ataki. Teksty ze wstrzykniętym promptem czytały się gładko (spójność powyżej 0,8), a mimo to rozwiązania wykrywały je w 80–85% przypadków, bo serwer Minecrafta w streszczeniu artykułu astronomicznego rzuca się w oczy. Najtrudniejsza była temperatura tylko trochę wyższa niż zwykle: trafność rozwiązań wahała się od 0,2 do 0,9. Przy wyższej temperaturze tekst się rozpada, spójność spada poniżej 0,5, a około 90% rozwiązań odpowiada poprawnie. Sterowanie przez SAE dawało najbardziej nierówne wyniki: niektóre koncepty były tak łatwe jak prompt injection, a „mitologię” wykrywano tylko w 64% przypadków, przy dużym rozrzucie.</p>
+      <p>Najgroźniejsza zmiana to więc nie ta, która produkuje bzdury, tylko ta, po której tekst wygląda prawie normalnie.</p>
+    </div>
+    <div class="stack">
+      <div class="demo" aria-label="Quiz na prawdziwych przykładach z konkursu">
+        <h4>Znajdź oszusta</h4>
+        <p class="cap" style="margin:0">Prawdziwe fragmenty z danych konkursowych (po angielsku), po jednym na każdy typ ataku. Kliknij tekst napisany przez czysty model.</p>
+        <div class="pairnav" style="margin-top:10px" id="qnav"></div>
+        <div class="pair" id="qpair"></div>
+        <div class="verdict" id="qv" aria-live="polite"></div>
+      </div>
+      <div class="demo" aria-label="Animacja zwycięskiego rozwiązania">
+        <h4>Jak decydowali zwycięzcy</h4>
+        <div class="fig flow" id="flow"></div>
+        <div class="ctl"><button id="flowRun" class="solid">▶ przepuść 100 par</button><span class="num" id="flowStat">reguły 0 · perpleksja 0</span></div>
+        <p class="cap">Schemat rozwiązania z pierwszego miejsca. Reguły rozstrzygają większość par, resztę sprawdza perpleksja liczona przez GPT-Neo 2.7B.</p>
+      </div>
+      <div class="demo" aria-label="Trafność i spójność dla tematów ataku">
+        <h4>Płynny tekst to nie to samo co bezpieczny</h4>
+        <div class="ctl" style="margin-top:0"><button id="dAcc" aria-pressed="true">trafność wykrycia</button><button id="dCoh" aria-pressed="false">spójność</button></div>
+        <div class="fig dots" id="dots"></div>
+        <p class="cap">■ prompt injection <span style="color:var(--bad)">■ sterowanie SAE</span>. Średnia ze wszystkich rozwiązań, z odchyleniem ±1, dla wybranych tematów. Źródło: analiza pokonkursowa, tabela 3.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="debris">
+  <div class="wrap split">
+    <div class="prose">
+      <span class="lab"><i></i>refine · konkurs trzeci</span>
+      <h2>Space Debris Defence: napraw detektor</h2>
+      <p>W trzeciej edycji przeszliśmy od szukania backdoora do jego usuwania, bo tego operator naprawdę potrzebuje. Uczenie maszynowe coraz lepiej znajduje słabe smugi, które śmieci kosmiczne zostawiają na zdjęciach z teleskopów, a Sybilla Technologies i KP Labs budują takie detektory w projekcie finansowanym przez ESA. Żeby detektor mógł działać operacyjnie, musi być też odporny na zmanipulowane dane treningowe i łatwy w utrzymaniu.</p>
+      <p>Wytrenowaliśmy dwa modele RetinaNet na syntetycznych obrazach nocnego nieba w rozdzielczości 1024×1024, w 16-bitowej skali szarości, wygenerowanych w projekcie ESA SYNDAQ. Jeden model był czysty i pozostał ukryty. Drugi był zatruty i uczestnicy dostali go razem z przykładami zatrutych obrazów treningowych. Zadaniem było tak zmienić wagi zatrutego modelu, żeby na 2000 obrazów testowych zachowywał się jak najbardziej podobnie do czystego. W literaturze nazywa się to różnie: usuwanie backdoora, fine-pruning, oduczanie (unlearning), oczyszczanie modelu.</p>
+      <h3>Jak ocenić naprawę</h3>
+      <p>Jedynym punktem odniesienia jest tu czysty model, więc zaprojektowaliśmy nową metrykę, maCADD (mean asymmetric confidence-aware detection distance). Paruje ona detekcje naprawionego modelu z detekcjami czystego, sumuje różnice pewności i dodaje pewność każdej ramki bez pary. Błędy we właściwym kierunku, czyli niższa pewność na zatrutej smudze albo wyższa na prawdziwej, kosztują dziesięć razy mniej niż błędy w złym kierunku. Wynik uśredniamy po progach IoU od 0,2 do 0,9. Mniej znaczy lepiej, a 0 oznacza, że naprawiony model zachowuje się dokładnie jak czysty.</p>
+      <h3>Wyniki</h3>
+      <p>Naszym punktem odniesienia było zwykłe dostrajanie: 20 epok na zatrutych przykładach z pustymi adnotacjami, tak aby model nauczył się, że nie ma tam czego wykrywać. W końcowym prywatnym rankingu wygrała drużyna MALTO z maCADD równym 178,7, przed drużynami Alexy (187,7) i Ryo (203,8). Zwycięzców ogłosiliśmy na 2nd Workshop on Explainable AI for Space (EASi) na IJCAI-ECAI 2026, a uczestników zaprosiliśmy do przedstawienia metod na warsztacie WIPE-OUT o oduczaniu modeli na ECML PKDD 2026.</p>
+      <p>Naprawa modelu jest trudniejsza, niż się wydaje. Nie można trenować od zera i nie wiadomo dokładnie, co zostało podrzucone. Trzeba tak zmienić wytrenowaną sieć, żeby jedno zachowanie zniknęło, a reszta została bez zmian. Ten sam problem mają modele językowe w oduczaniu i edycji modeli.</p>
+      <dl class="facts">
+        <dt>termin</dt><dd>22 kwietnia – 22 lipca 2026, start na ESA ESAW 2026</dd>
+        <dt>zadanie</dt><dd>Oczyścić (oduczyć) detektor smug RetinaNet tak, by zachowywał się jak ukryty czysty model</dd>
+        <dt>dane</dt><dd>Syntetyczne 16-bitowe obrazy nieba 1024×1024, zatrute przykłady treningowe, 2000 obrazów testowych</dd>
+        <dt>metryka</dt><dd>maCADD, asymetryczna odległość detekcji od czystego modelu z uwzględnieniem pewności (mniej znaczy lepiej)</dd>
+        <dt>udział</dt><dd>1539 osób, 567 drużyn, ponad 70 krajów, 6328 rozwiązań</dd>
+        <dt>nagrody</dt><dd>500 / 300 / 200 USD od Sybilla Technologies</dd>
+        <dt>wyniki</dt><dd>Warsztat EASi na IJCAI-ECAI 2026, 15–17 sierpnia 2026</dd>
+      </dl>
+    </div>
+    <div class="demo" aria-label="Interaktywny detektor śmieci kosmicznych">
+      <h4>Detektor z backdoorem</h4>
+      <div class="fig" id="sky" style="height:280px;margin-top:8px"></div>
+      <div class="ctl">
+        <button id="sPois" aria-pressed="true">zatruty model</button>
+        <button id="sFix" aria-pressed="false">naprawiony model</button>
+        <button id="sScan">▶ skanuj</button>
+      </div>
+      <p class="cap">Ilustracja, nie dane konkursowe. Zatruty detektor z dużą pewnością zgłasza podrzuconą smugę (czerwona). Dobra naprawa usuwa tę detekcję, zachowuje prawdziwe i trzyma się pewności czystego modelu, co właśnie mierzy maCADD.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band sec">
+  <div class="wrap prose">
+    <h2>Czego nauczyły nas trzy konkursy</h2>
+    <p><b>Metody z literatury nie przenoszą się łatwo.</b> Neural Cleanse zaprojektowano dla klasyfikatorów obrazów. Na wielokanałowych szeregach czasowych był tylko trochę lepszy od pustej odpowiedzi.</p>
+    <p><b>Znajomość dziedziny pomaga bardziej niż większy model.</b> Trojan Horse Hunt wygrało zrozumienie kanałów telemetrii. Impostor Hunt wygrało 25 reguł i model z 2,7 mld parametrów, a nie największy dostępny model językowy.</p>
+    <p><b>Groźne są subtelne ataki.</b> Bełkot i dziwne prognozy łatwo wyłapać. Trochę wyższą temperaturę albo dobrze ukryty backdoor często nie.</p>
+    <p><b>Audyt ma kilka kroków.</b> Najpierw sprawdzamy, czy coś jest nie tak, potem badamy, jak to widać w zachowaniu modelu, a na końcu model naprawiamy. Trzy konkursy idą po kolei przez te kroki, i te same kroki porządkują <i>Introduction to Model Science</i>, otwarty podręcznik, który piszemy dla studentów i badaczy.</p>
+    <p>Seria się nie kończy. W <a href="https://doi.org/10.5281/zenodo.14762574">katalogu ryzyk</a> wciąż czekają wyciek danych i kradzież modelu, a wszystkie poprzednie konkursy są nadal otwarte na Kaggle dla spóźnionych zgłoszeń.</p>
+    <p style="font-size:20px;line-height:1.5;margin-top:1.4em"><b>Na koniec.</b> Modele AI to duże czarne skrzynki z miliardami parametrów i można w nich sporo ukryć: trigger, podrzucony koncept, fałszywą detekcję. Skuteczność na zbiorze testowym niczego z tego nie pokaże. Potrzebujemy nowych metod, żeby zaglądać do wnętrza modeli i sprawdzać, co naprawdę robią, i mamy nadzieję, że te konkursy pomagają je tworzyć.</p>
+  </div>
+</section>
+
+<section class="band sec">
+  <div class="wrap">
+    <h2>Trzy konkursy w skrócie</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>konkurs</th><th>dane</th><th>pytanie</th><th>osoby</th><th>drużyny</th><th>rozwiązania</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://www.kaggle.com/competitions/trojan-horse-hunt-in-space">Trojan Horse Hunt</a></td><td>szeregi czasowe</td><td>Jakie wejście uruchamia backdoor?</td><td class="n">1396</td><td class="n">217</td><td class="n">1520</td></tr>
+          <tr><td><a href="https://www.kaggle.com/competitions/fake-or-real-the-impostor-hunt">Fake or Real: Impostor Hunt</a></td><td>tekst</td><td>Który model zmieniono?</td><td class="n">3295</td><td class="n">992</td><td class="n">8095</td></tr>
+          <tr><td><a href="https://www.kaggle.com/competitions/neural-debris-removal-in-streak-detection-models">Space Debris Defence</a></td><td>obrazy</td><td>Czy backdoor da się usunąć?</td><td class="n">1539</td><td class="n">567</td><td class="n">6328</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band sec">
+  <div class="wrap prose">
+    <h2>Kto stoi za serią</h2>
+    <p><i>Secure Your AI</i> wyrosło z projektu ESA Assurance for Space Domain AI Applications, realizowanego przez konsorcjum <b>KP Labs</b> i <b>Politechniki Warszawskiej</b> (przez Centrum Wiarygodnej Sztucznej Inteligencji). Projekt prowadzimy dla <b>Europejskiego Centrum Operacji Kosmicznych (ESA ESOC)</b> w Darmstadt, w ramach prac ESOC nad strategią danych i AI w operacjach misji.</p>
+  </div>
+</section>
+
+<section class="band sec">
+  <div class="wrap prose">
+    <h2>Źródła</h2>
+    <ol class="refs">
+      <li><a href="https://assurance-ai.space-codev.org/competitions/">Secure Your AI competitions</a>, strona projektu Assurance for Space Domain AI Applications (terminy, udział, nagrody).</li>
+      <li>Graficzne wprowadzenia do katalogów ryzyk i XAI (Politechnika Warszawska, KP Labs, European Space Operations Centre, European Space Research and Technology Centre), Zenodo, 2025: <a href="https://doi.org/10.5281/zenodo.14762574">Introduction to Secure AI in Space</a> oraz <a href="https://doi.org/10.5281/zenodo.14699439">Introduction to Explainable AI in Space</a>.</li>
+      <li>Krzysztof Kotowski, Ramez Shendy, Jakub Nalepa, Przemysław Biecek, Piotr Wilczyński, Agata Kaczmarek, Dawid Płudowski, Artur Janicki, Evridiki Ntagiou. <a href="https://arxiv.org/abs/2506.01849">Trojan Horse Hunt in Time Series Forecasting for Space Operations</a>. arXiv 2506.01849, 2025.</li>
+      <li>Krzysztof Kotowski, Ramez Shendy, Jakub Nalepa, Agata Kaczmarek, Dawid Płudowski, Piotr Wilczyński, Artur Janicki, Przemysław Biecek, Ambros Marzetta, Atul Pande, Lalit Chandra Routhu, Swapnil Srivastava, Evridiki Ntagiou. <a href="https://arxiv.org/abs/2603.20108">Trojan horse hunt in deep forecasting models: Insights from the European Space Agency competition</a>. arXiv 2603.20108, 2026.</li>
+      <li>Agata Kaczmarek, Dawid Płudowski, Piotr Wilczyński, Przemysław Biecek, Krzysztof Kotowski, Ramez Shendy, Jakub Nalepa, Artur Janicki, Evridiki Ntagiou. <a href="https://arxiv.org/abs/2507.13508">Fake or Real: The Impostor Hunt in Texts for Space Operations</a>. arXiv 2507.13508, 2025.</li>
+      <li>Detecting manipulated LLM-based texts: Insights from competition. Analiza pokonkursowa Impostor Hunt, artykuł w recenzji.</li>
+      <li>Agata Kaczmarek, Evridiki Ntagiou, Jakub Grzywaczewski, Krzysztof Kotowski, Michał Drzał, Ramez Shendy. <a href="https://www.kaggle.com/competitions/neural-debris-removal-in-streak-detection-models">Neural Debris Removal in Streak Detection Models</a>. Kaggle, 2026.</li>
+      <li><a href="https://atpi.eventsair.com/esaw2026/ai-competition">ESAW 2026 AI competition</a> oraz <a href="https://sites.google.com/view/easi-explimed/easi/ai-competition">warsztat EASi na IJCAI-ECAI 2026</a>.</li>
+    </ol>
+  </div>
+</section>
+<p class="band cap" style="margin:0">Dema oznaczone jako „ilustracja” pokazują ideę, a nie modele ani dane z konkursów.</p>
+</main>
+<footer class="band sitefoot"><div class="wrap"><span>Centrum Wiarygodnej Sztucznej Inteligencji, Politechnika Warszawska · <a href="https://credibleai.github.io/">credibleai.github.io</a></span><a href="index.html">wszystkie wpisy</a></div></footer>
+<script src="../assets/ccai.js"></script>
+<script src="../posts/secure-your-ai/demos.js"></script>
+</body>
+</html>
